@@ -1,5 +1,37 @@
 # Changelog
 
+## v1.7.2 - 2026-07-18
+
+**Image Import Reliability & Sync Specific Items**
+
+### Features
+- **Chunked image downloads** — images are now processed in batches of 2 to prevent PHP execution timeouts on products with many variant photos.
+- **Variation-specific images** — eBay variation pictures are now imported and assigned to the correct WooCommerce variation thumbnail.
+- **Sync Specific Items** — new tool on the Import page to sync individual eBay Item IDs without running a full catalog scan.
+- **Re-sync images only** — checkbox option to re-download images for specific products without touching title, price, or stock data.
+- **Auto-retry failed images** — transient network failures get a single automatic retry after 60 seconds.
+
+### Improvements
+- Image error logs now include the product ID, variation ID, and the full URL that failed.
+- Per-product image status tracking (`_tcgiant_image_status` meta) records expected vs actual download counts.
+- HTTP timeout for image downloads capped at 30s (down from 300s default) to prevent queue stalls.
+- Memory limit bumped during image processing via `wp_raise_memory_limit('image')`.
+
+### Fixes
+- Emergency Stop now also cancels pending image download chains.
+- Starting a new sync clears leftover image download jobs from previous runs.
+
+---
+
+## v1.7.1 - 2026-07-17
+
+**International Marketplace Fixes**
+
+- Export Country, Currency, and Site XML tags now derive from the selected marketplace instead of hardcoded US/USD.
+- Full sync inline processing now requires ItemSpecifics and PictureDetails before processing inline, routing incomplete items to GetItem fallback.
+
+---
+
 ## v1.7.0 - 2026-07-17
 
 **Unified eBay Listing Tab & Category Auto-Suggestion**
