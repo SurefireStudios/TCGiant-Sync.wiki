@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.7.3 - 2026-07-18
+
+**Large Store Image Reliability**
+
+### Improvements
+- **URL-hash dedup** — on re-syncs, image URLs are hashed and compared against the previous sync. If images haven't changed, the download is skipped entirely. A 7,000-item re-sync where 95% of images are unchanged now skips ~6,650 unnecessary downloads.
+- **Smart failure classification** — permanent image failures (HTTP 404, 403, 410, expired eBay URLs) are no longer retried. Only transient failures (timeouts, 5xx, DNS errors) trigger the 60-second auto-retry. Permanent failures are logged with a `[PERMANENT]` label for easy identification.
+- **Per-image source URL dedup** — each downloaded image stores its eBay source URL. Before re-downloading, the plugin checks if an attachment with the same source URL is already attached to the product and reuses it instead.
+- **Smart image clearing** — when `overwrite_images` is on, only attachments whose source URL is no longer in the incoming set are deleted. Unchanged images are preserved and reused, dramatically reducing disk churn on large re-syncs.
+- Image status tracking now includes `skipped_existing` and `failed_permanent` counters for better diagnostics.
+- Completion log now shows reuse count (e.g., "all images processed successfully (3 reused)").
+
+---
+
 ## v1.7.2 - 2026-07-18
 
 **Image Import Reliability & Sync Specific Items**
