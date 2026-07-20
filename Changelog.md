@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.7.4 - 2026-07-20
+
+**Image Overwrite, Gallery Merge & Large Store Import Fixes**
+
+### Fixes
+- **Image overwrite now works on re-syncs** — when "Overwrite Images" is enabled, the URL-hash dedup optimization is bypassed so images are always re-downloaded from eBay, even if the URLs haven't changed.
+- **Gallery images no longer lost during re-syncs** — preserved images from smart clearing are now correctly merged with newly downloaded images instead of being silently overwritten by the first download batch.
+- **Full syncs now capture all GTC listings** — the EndTime scan window was expanded from 120 days to ~10 years, resolving an issue where stores with 13,000+ items would only import ~1,200 items due to eBay's Good 'Til Cancelled renewal date distribution.
+
+### Performance
+- GetSellerList page size increased from 100 to 200 (eBay's max with DetailLevel=ReturnAll), halving API calls for large store imports.
+- Image download batch size increased from 2 to 5 per job, reducing Action Scheduler overhead and gallery state fragmentation.
+
+---
+
 ## v1.7.3 - 2026-07-18
 
 **Large Store Image Reliability**
