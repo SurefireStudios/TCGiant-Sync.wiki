@@ -1,143 +1,137 @@
 # Troubleshooting and Logs
 
-TCGiant Sync includes built-in diagnostics and detailed logging to help you understand exactly what's happening and resolve issues quickly.
+TCGiant Sync records what it does and why. Most problems are explained in the activity log, in plain words.
 
 ---
 
 ## The Activity Log
 
-Every action the plugin takes — importing a product, pushing to eBay, syncing stock, hitting an API error — is recorded in the Activity Log with a timestamp and color-coded severity.
-
-### Where to Find Logs
+Every import, push, stock change and eBay error is recorded with a timestamp and a severity.
 
 | Location | What You See |
 |---|---|
-| **Dashboard → Activity Log** | The 10 most recent events (quick overview) |
-| **TCGiant Sync → Logs** | Full history — up to 1,000 events with detail |
+| **Dashboard -> Recent Activity** | The most recent events |
+| **TCGiant Sync -> Logs** | The **Full Activity Log**, with **Clear All Logs** |
+| The product's **eBay Listing** tab -> **Import Sync Log** | That product's own history |
 
-### Reading Log Entries
-
-Each log entry shows:
-
-```
-[OK] 2026-06-16 14:22:31 — Imported: "PSA 10 Charizard VMAX" -> WC #1234 ($299.99, Qty: 1, 8 attrs, 0.50lbs)
-```
-
-- **[OK]** = Success (green) | **[X]** = Error (red) | **[!]** = Warning (amber) | **[Log]** = Info (gray)
-- Product name, WooCommerce product ID, price, stock, attribute count, and weight (if available)
-
-> **💡 Tip:** The log automatically rotates to prevent database bloat. Older entries are pruned to keep the log under 1,000 entries.
+Times are shown in your own timezone. **Log Detail** in **Settings -> Import Settings -> Scheduling** chooses **Everything** (the default), **Warnings and errors only** or **Errors only**. The log file is kept to a limited size: older entries make way for new ones.
 
 ---
 
-## System Health Dashboard
+## The Dashboard
 
-The **Dashboard** page includes a System Health panel that shows:
+**TCGiant Sync -> Dashboard** shows:
 
-| Indicator | What It Means |
-|---|---|
-| **eBay Connection** | Whether your OAuth token is active |
-| **Connected Store** | Your eBay store name |
-| **Token Health** | Time until your access token expires (auto-refreshes) |
-| **Auto-Sync Scheduler** | Whether a cron schedule is active and when the next run is |
+- **Sync Health**: **Healthy**, **Action Needed** or **Not Connected to eBay**, with the sync's progress.
+- **System Health**: the **eBay Connection**, your **License**, whether **Export Policies** are configured, and whether **Website stock to eBay** is On or Off. It also warns when your site's PHP version may be affected by PHP2Shell, a security flaw in PHP itself (PHP 8.2.35, 8.3.36, 8.4.27 and 8.5.12 have the fix; ask your host).
+- **Total Imported** and **Total Exported**, **Quick Actions**, and **Recent Sales — Sync to eBay**.
 
-If any indicator is red, check the specific issue below.
+While the sync works through a backlog, a notice on the plugin's screens says so in yellow, with how far it has got. It turns red, with the reason, when the sync stops moving.
 
 ---
 
 ## Common Issues
 
-### 1. "OAuth Token Expired" or "Unauthorized" Errors
+### My site is treated as a staging copy
 
-eBay access tokens expire every 2 hours, but the plugin refreshes them automatically. If you see persistent auth errors:
+A copy of your shop carries your eBay connection with it, so TCGiant Sync decides on every site whether it is the live shop. A site it treats as a copy sends nothing to eBay (no stock changes, no new, revised, ended or relisted listings, no photo uploads, no tracking numbers), but still reads from eBay. A notice on the TCGiant Sync screens says when a site is treated as a copy, and why.
 
-- **Fix:** Go to **Settings → Connect to eBay** and re-authenticate. This also activates the latest security improvements.
-- **Why it happens:** Occasionally, eBay revokes tokens during account changes or security updates.
+A site is treated as a copy when, for example, WordPress's environment type is local, development or staging, or its address is localhost, ends in .local or .test, or starts with staging., dev. or test. in front of your own domain. The full list of rules is in the plugin's FAQ.
 
-### 2. Products Failing to Push to eBay
+If your live shop's address looks like a copy (a live shop at dev.yourshop.com, say), an administrator can press **This is my live shop** in the notice on the Dashboard. It applies to that exact address only. It cannot overrule `WP_ENVIRONMENT_TYPE`: change that in wp-config.php or your host's settings.
 
-The Activity Log will show the specific eBay error. Common causes:
+You can also decide in wp-config.php, above the "That's all, stop editing!" line:
+
+- `define( 'TCGIANT_SYNC_IS_STAGING', false );` treats the site as your live shop. Only set this on the live shop itself.
+- `define( 'TCGIANT_SYNC_IS_STAGING', true );` keeps a site off eBay, whatever its address. Set this on a copy at an address no rule matches, such as a host's temporary address.
+
+### A push was refused before it reached eBay
+
+The message on the product's eBay tab says why and what to do. The usual ones:
+
+| Message about | What to do |
+|---|---|
+| A trading card outside eBay's three single-card categories | Choose CCG Individual Cards, Non-Sport Trading Card Singles or Sports Trading Card Singles with **Browse eBay Categories**, or set the Item Type to **All Other** |
+| A coin parent category | Choose a subcategory with **Browse eBay Categories** |
+| A business policy for motor vehicles only | Choose another policy, or press **Fetch / Refresh Policies from eBay** if you changed it on eBay |
+| A price under 0.99 | Check the product's eBay price and the eBay price rule ([eBay Price](eBay-Price)) |
+| A missing item specific | Fill it in under **Item Specifics** on the eBay tab |
+| A description over 500,000 characters | Shorten the description or the template |
+
+See [Push to eBay](Push-to-eBay#checked-before-anything-reaches-ebay) for the full list.
+
+### Products failing to push, refused by eBay
+
+The activity log shows eBay's own error.
 
 | Error | Fix |
 |---|---|
-| Missing Item Specifics | Some eBay categories require specific attributes (Brand, MPN, etc.). Add them as Product Attributes in WooCommerce. |
-| Missing Business Policies | Go to Settings → Export Defaults → Fetch Policies and assign all three policies. |
-| 403 Permission Denied | Your token lacks the `sell.account` scope. Reconnect to eBay via Settings. |
-| Duplicate listing | The product already has an eBay Item ID. The plugin should auto-detect this — if not, check for duplicate `_ebay_item_id` meta values. |
+| Missing item specifics | Open **Item Specifics** on the eBay tab: it shows what the category requires and what is missing. |
+| Missing Business Policies | **Settings -> Push to eBay Settings -> Fetch / Refresh Policies from eBay**, then choose all three. |
+| Not authorised | Reconnect to eBay in **Settings**. |
+| "A mixture of Self Hosted and EPS pictures are not allowed" | Fixed in 3.27.8: when any of a listing's photos is already on eBay, all its photos now go on eBay. Update the plugin. |
 
-### 3. Import Stuck at "Importing" but Nothing Is Happening
+### A push your server stopped part way
 
-This can occur if Action Scheduler jobs stalled:
+If your host stopped a push after eBay made the listing, the product's eBay tab says the push did not finish. For listings pushed from 3.28.7 on, the next sync finds the listing and links it to the product, so no copy is made. Otherwise use **Link to this listing** with the item number, rather than pushing again.
 
-1. Check **TCGiant Sync → Dashboard** for the "Processing Queue" button.
-2. Click it to manually trigger pending Action Scheduler jobs.
-3. If that doesn't work, click **Stop Sync** and then start a new import.
+### A full sync stopped part way
 
-> **💡 Tip:** The dashboard has a self-healing mechanism — if it detects no pending jobs but the status says "importing," it will auto-complete.
+1. If it says **Scanning** or **Importing** with nothing moving, wait about five minutes: a full sync your host stopped carries on by itself.
+2. Use **Resume Import** on the **Import from eBay** screen or the Dashboard. It carries on from where the sync stopped.
+3. **Process Queue** runs pending background jobs now, if WordPress cron is slow on your site.
+4. **Emergency Stop** cancels all pending and scheduled sync jobs.
 
-### 4. Rate Limited (Large Imports, 5,000+ Items)
+### eBay's call limit
 
-If you're importing a large inventory and see an amber **"Rate Limited"** status:
+eBay limits how many calls an account can make. When eBay says its limit has been reached, the sync waits and tries again, and keeps its progress. No action is needed.
 
-- **This is normal.** eBay allows ~5,000 API calls/day. The plugin automatically pauses, preserves all progress, and retries.
-- **No action needed** — just wait for the limit to reset (usually within hours).
-- **Optional:** Click the **Resume Import** button on the Import page to manually retry.
+Every TCGiant shop also shares one daily allowance of eBay calls. Past 80% of it, hand edits and imports wait until just after midnight UTC; sales and changes to 0 still go.
 
-See the [Import from eBay → Large Inventory Tips](Import-from-eBay#large-inventory-tips-5000-items) section for detailed time estimates.
+### Automatic sync isn't running
 
-### 5. Automated Sync Isn't Running
+1. Check the **Auto-Sync Interval** in **Settings -> Import Settings -> Scheduling** is not **Disabled (Manual Only)**. Scheduling works on the free tier too.
+2. **WordPress cron needs site traffic.** On a site with very few visitors, scheduled jobs may be late.
 
-If stock isn't updating automatically on a Pro license:
-
-1. Check **System Health** on the Dashboard — is the scheduler showing "Active"?
-2. Verify your sync schedule is set to something other than "Manual" in Settings.
-3. **WordPress cron requires site traffic to trigger.** If your site gets very few visitors, cron jobs may be delayed.
-
-**Fix for low-traffic sites:** Set up a real server-side cron job:
+**Fix for low-traffic sites:** ask your host to run WordPress cron from the server, for example:
 
 ```
 */5 * * * * wget -q -O - https://yoursite.com/wp-cron.php?doing_wp_cron > /dev/null 2>&1
 ```
 
-Add this in your web host's control panel (cPanel → Cron Jobs, Plesk → Scheduled Tasks, etc.) to trigger WordPress cron every 5 minutes regardless of traffic.
+### Duplicate products
 
-### 6. Duplicate Products After Import
+- Products imported by another plugin, or made by hand, are not linked to an eBay listing, so the import can't know they already exist. Use **Link to this listing** on the product's eBay tab, with the item number.
+- Before 3.28.0, relisting on eBay could create a second product. **Look for products that may be the same item twice** on [Stock Review](Listings-and-Stock-Review#stock-review) lists such pairs.
 
-If you see duplicate WooCommerce products:
+### An item sold on eBay is still for sale on my website
 
-- The plugin uses eBay Item IDs to prevent duplicates. If you previously imported products with a different plugin or manually, they won't have the `_ebay_item_id` meta key — the plugin won't know they already exist.
-- **Fix:** Either delete the old duplicates, or manually add the `_ebay_item_id` custom field to the existing products with the correct eBay Item ID.
-- For duplicate SKUs, the plugin automatically appends the eBay Item ID to create a unique SKU.
+- Check **Stock Review** for products that sold out on eBay and are still here.
+- Check that the product is linked to its listing (its eBay tab shows the item number).
+- Each eBay sale of a linked product gets a stock check within minutes. If it could not reach eBay, it tries again over several hours, and Stock Review lists it if it gives up.
 
-### 7. Weight/Dimensions Not Importing
+### Weight/dimensions not importing
 
-If your eBay listings show weight and dimensions on eBay but they're not appearing in WooCommerce:
-
-- Ensure **"Overwrite Weight & Dimensions"** is set to **Yes** in Settings → Data Mapping.
-- Weight and dimensions come from eBay's `ShippingPackageDetails`. If the seller didn't fill these in on the eBay listing, there's nothing to import.
-- Check the import log — it shows the weight when detected (e.g., `0.50lbs`).
+- Set **Overwrite Weight & Dimensions** to Yes in **Settings -> Data Mapping (Re-imports)**.
+- They come from the eBay listing's package details. If the listing has none, there is nothing to import.
 
 ---
 
-## Tips for a Smooth Experience
+## Tips
 
-1. **Always check the logs first.** 90% of issues are explained in plain English right in the Activity Log.
-2. **Start with a small category.** If you have a huge inventory, test with one small category first to verify everything maps correctly before importing everything.
-3. **Set Data Mapping rules before your first import.** Decide which platform "wins" for each field type before importing — it's harder to fix after 5,000 products are imported.
-4. **Use Preserve Categories** for items you want to keep on your website even after they sell out on eBay.
-5. **Back up your database** before large imports, just in case.
+1. **Check the log first.** It usually names the product, the listing and the reason.
+2. **Start with a small category.** On a large store, import one small category first to check the mapping.
+3. **Set Data Mapping before your first import.** Decide which side wins for each field before thousands of products are imported.
+4. **Use Preserve Categories** for products you want to keep on your website after their eBay listing ends.
+5. **Back up your database** before a large import.
 
 ---
 
 ## Getting Support
 
-If you've checked the logs and can't resolve an issue:
-
-1. Go to **TCGiant Sync → Logs**.
+1. Go to **TCGiant Sync -> Logs**.
 2. Copy the recent error messages.
-3. Email us at **hello@tcgiant.com** with:
-   - Your site URL
-   - The error messages from the log
-   - What you were trying to do when the issue occurred
-
-We typically respond within 24 hours.
+3. Email **hello@tcgiant.com** with:
+   - your site URL,
+   - the error messages from the log,
+   - what you were trying to do when it happened.

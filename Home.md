@@ -1,19 +1,22 @@
 # Welcome to the TCGiant Sync Wiki
 
-**TCGiant Sync** is a bidirectional eBay <-> WooCommerce sync plugin built for multi-channel e-commerce sellers. Import your entire eBay inventory into WooCommerce, push WooCommerce products back to eBay as live listings, and keep stock perfectly synced across both platforms -- all from one dashboard.
+**TCGiant Sync** connects a WooCommerce shop to an eBay seller account and keeps the two in step, in both directions. Import your eBay listings into WooCommerce, push WooCommerce products to eBay as live listings, and keep stock in line whichever side sells.
 
-Whether you sell trading cards, collectibles, coins, toys, or anything else on eBay, TCGiant Sync keeps both storefronts in lockstep so you never oversell.
+It grew up serving trading card and coin sellers, so it knows graders, grades and eBay's card and coin categories. The **All Other** item type lists anything else, with eBay's plain conditions.
+
+This wiki describes **TCGiant Sync 3.30.0**. Names in **bold** are the names the plugin's own screens use.
 
 ---
 
-## Quick Start (5 Minutes)
+## Quick Start
 
 1. **Install the plugin** -> [Installation and Setup](Installation-and-Setup)
-2. **Connect your eBay account** -> Click "Connect to eBay" in Settings
+2. **Connect your eBay account** -> **TCGiant Sync -> Settings -> Connect to eBay**
 3. **Import your listings** -> [Import from eBay](Import-from-eBay)
-4. **Optional: Push products to eBay** -> [Push to eBay](Push-to-eBay)
+4. **Optional: push products to eBay** -> [Push to eBay](Push-to-eBay)
+5. **Optional: design your eBay descriptions** -> [Templates](Templates)
 
-That's it -- stock syncs automatically from there.
+From then on the scheduled sync keeps both sides current (hourly unless you change it).
 
 ---
 
@@ -21,53 +24,41 @@ That's it -- stock syncs automatically from there.
 
 ### Getting Started
 - **[Installation and Setup](Installation-and-Setup)**
-  *Requirements, installing the plugin, connecting to eBay, and configuring your first import.*
+  *Requirements, installing, connecting to eBay, the setup wizard and your first import.*
 
 ### Core Workflows
 - **[Import from eBay](Import-from-eBay)**
-  *Pulling eBay listings into WooCommerce -- manual imports, scheduled automation, data mapping, large inventory tips, and what to expect with 5,000+ items.*
+  *Fetch Inventory, the hourly and weekly syncs, inventory pruning, which eBay site and categories to import, auctions, orders, and what happens when a listing ends.*
 - **[Push to eBay](Push-to-eBay)**
-  *The unified eBay Listing tab, step-by-step push wizard (Item Type > Category > Condition > Push), category auto-suggestion, readiness checklist, bulk push, and smart revision detection.*
+  *The product's eBay Listing tab, Verify, bulk push, Updates of imported listings, eBay Motors Parts & Accessories, Best Offer and GPSR, and the checks made before anything reaches eBay.*
+- **[Templates](Templates)**
+  *eBay listing templates: the starters, the editor, placeholders, the preview, choosing a template, and eBay's content rules.*
+- **[eBay Price](eBay-Price)**
+  *A separate eBay price per product or variation, the eBay price rule, and "eBay Prices Include Tax".*
+- **[Listings and Stock Review](Listings-and-Stock-Review)**
+  *The Listings screen, Stock Review, Image Cleanup and Auto-Relist.*
 
 ### Reference
 - **[Settings and Data Mapping](Settings-and-Data-Mapping)**
-  *Complete guide to every setting -- sync schedules, overwrite rules, category mapping, preserve categories, Item Specifics as tags, weight/dimensions, and more.*
+  *Every setting on the Settings screen, section by section.*
 - **[Changelog](Changelog)**
-  *Version history and release notes.*
+  *Where the release notes are.*
 
 ### Support
 - **[Troubleshooting and Logs](Troubleshooting-and-Logs)**
-  *Reading the Activity Log, diagnosing common errors, rate limit recovery, and contacting support.*
+  *The activity log, System Health, staging copies, common push refusals, and contacting support.*
 
 ---
 
-## What's New in v1.7.0
+## Recent additions
 
-### Unified "eBay Listing" Tab
-The old "Grading & Condition" and "TCGiant Sync" product tabs have been merged into a **single "eBay Listing" tab** with a guided 4-step flow:
+- **3.30.0** - A full sync now always finishes, and inventory pruning runs after a full sync that reads all your listings cleanly. See [Import from eBay](Import-from-eBay#inventory-pruning).
+- **3.29.0 to 3.29.2** - A separate eBay price and the eBay price rule ([eBay Price](eBay-Price)); choosing in bulk whether Updates send your shop defaults ([Listings and Stock Review](Listings-and-Stock-Review)); Suggest Category asks eBay about your whole title; pushes stopped before eBay for business policies eBay keeps for motor vehicles only.
+- **3.28.x** - Website stock changes reach eBay; eBay Motors Parts & Accessories; Best Offer and GPSR defaults reach eBay; Updates of imported listings keep eBay's own details; the Sold view; Auto-Relist fixes; trading card categories by eBay's own IDs.
+- **3.27.8** - eBay listing templates ([Templates](Templates)).
+- **3.27.5** - **Import listings from**: import only the listings on your own eBay site.
 
-```
-1. Item Type        ->  Trading Cards or Coins (visual card selector)
-2. eBay Category    ->  Auto-suggest, browse, or pick from dropdown
-3. Condition        ->  Graded (with grader + grade) or Ungraded
-4. Push to eBay     ->  Readiness checklist + push button
-```
-
-### Category Auto-Suggestion
-Click **"Suggest Category from Title"** and eBay's Taxonomy API returns the best-match leaf categories as clickable pills. No more guessing category IDs.
-
-### Pre-Push Readiness Checklist
-Before pushing, a built-in checklist validates:
-- Category is set and matches item type
-- Condition is fully configured (grader + grade for graded items)
-- Business Policies are configured
-- Product has at least one image
-- Title is within eBay's 80-character limit
-
-### Performance Improvements
-- Smart AJAX polling with adaptive intervals
-- Transient caching for sync stats and static category lists
-- Pre-push validation runs synchronously before queuing
+The full notes for every release are on [GitHub Releases](https://github.com/SurefireStudios/TCGiant-Sync/releases).
 
 ---
 
@@ -75,10 +66,10 @@ Before pushing, a built-in checklist validates:
 
 | | Free | Pro |
 |---|---|---|
-| Import from eBay | Up to 50 products | Unlimited |
-| Push to eBay | Unlimited | Unlimited |
-| Automated sync schedule | Manual only | 15min / Hourly / Daily |
-| Stock sync | Yes | Yes |
+| Import from eBay | Up to 50 active synced products | Unlimited |
+| Push to eBay | Yes | Yes |
+| Scheduled sync, weekly full sync, order import | Yes | Yes |
+| Listing templates, eBay price, stock sync | Yes | Yes |
 | Priority support | No | Yes |
 
-Upgrade to Pro at [tcgiant.com/pro](https://tcgiant.com/pro).
+The free limit applies to importing: once 50 synced products are active, new listings are not imported until you upgrade or some leave. Upgrade at [tcgiant.com/pro](https://tcgiant.com/pro).
